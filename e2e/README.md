@@ -14,3 +14,7 @@ All 10 YAML files must pass before v0.1.0 ships.
 
 Animation feel (spring damping, perceived smoothness) is verified by manual screen recording.
 See `e2e/manual/`.
+
+## RTL coverage
+
+`04-rtl-locale.yaml` is a placeholder for v0.1.0. Full RTL behavior is deferred to v0.2.

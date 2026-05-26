@@ -121,7 +121,8 @@ export function useSwipeToDelete(opts: UseSwipeToDeleteOptions = {}) {
 
   const close = useCallback(() => {
     translateX.value = withSpring(0, closeSpringConfig(platform));
-  }, [translateX, platform]);
+    fireOpenChange(false);
+  }, [translateX, platform, fireOpenChange]);
 
   return {
     gestureHandler,
