@@ -1,2 +1,9 @@
-// placeholder – replaced in Task 2
-export {};
+export { SwipeToDelete } from './SwipeToDelete';
+export { SwipeProvider, useSwipeContext } from './SwipeProvider';
+export { useSwipeToDelete } from './useSwipeToDelete';
+export type {
+  Action,
+  SwipeToDeleteProps,
+  UseSwipeToDeleteOptions,
+  SwipeProviderContextValue,
+} from './types';
