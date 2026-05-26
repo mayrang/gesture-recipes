@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+export type SwipeToDeleteBehavior = 'direct' | 'optimistic' | 'undoable';
+
 export type Action = {
   /** Stable id; must be unique within an actions array. */
   id: string;
@@ -41,6 +43,20 @@ export type SwipeToDeleteProps = {
   onOpenChange?: (open: boolean) => void;
   /** When > 0, opened row auto-closes after this many ms of inactivity. Default 0 (off). */
   autoCloseMs?: number;
+  /**
+   * How a triggered action behaves:
+   * - 'direct': await onPress, close on success, stay open on rejection (default)
+   * - 'optimistic': collapse immediately, run onPress in background, restore + error haptic on rejection
+   * - 'undoable': collapse + show Undo toast for undoWindowMs, run onPress after timeout (or cancel on Undo)
+   *
+   * Note: the collapse animation uses scaleY + opacity (not height reflow). Siblings move after the
+   * parent removes the item from data and the component unmounts.
+   */
+  behavior?: SwipeToDeleteBehavior;
+  /** Undo window in ms when behavior='undoable'. Default 5000. */
+  undoWindowMs?: number;
+  /** Custom toast renderer for behavior='undoable'. Returns a positioned toast. */
+  renderUndoToast?: (args: { onUndo: () => void; secondsLeft: number; label?: string }) => ReactNode;
 };
 
 export type UseSwipeToDeleteOptions = {

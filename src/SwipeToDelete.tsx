@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { I18nManager, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useDerivedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, useDerivedValue, withTiming } from 'react-native-reanimated';
 import { ActionButton } from './ActionButton';
 import { SwipeProvider, useSwipeContext } from './SwipeProvider';
 import { useSwipeToDelete } from './useSwipeToDelete';
+import { UndoToast } from './UndoToast';
 import type { Action, SwipeToDeleteProps } from './types';
 
 const PER_ACTION_WIDTH = 80;
@@ -23,6 +24,9 @@ export function SwipeToDelete(props: SwipeToDeleteProps) {
     appearance = 'default',
     onOpenChange,
     autoCloseMs,
+    behavior = 'direct',
+    undoWindowMs = 5000,
+    renderUndoToast,
   } = props;
 
   const rightActions: Action[] = useMemo(() => {
@@ -92,22 +96,109 @@ export function SwipeToDelete(props: SwipeToDeleteProps) {
     return Math.min(1, t / leftMeasured);
   });
 
+  // --- Collapse animation (scaleY + opacity). Siblings reflow only when the parent removes the item from data. ---
+  const heightProgress = useSharedValue(1); // 1 = full height, 0 = collapsed
+
+  const collapseAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: heightProgress.value,
+    transform: [{ scaleY: heightProgress.value }],
+  }));
+
+  // --- Undoable behavior state ---
+  type PendingUndo = { action: Action; secondsLeft: number };
+  const [pendingUndo, setPendingUndo] = useState<PendingUndo | null>(null);
+  const pendingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingTickRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const pendingActionRef = useRef<Action | null>(null);
+
+  const clearPending = useCallback(() => {
+    if (pendingTimerRef.current) {
+      clearTimeout(pendingTimerRef.current);
+      pendingTimerRef.current = null;
+    }
+    if (pendingTickRef.current) {
+      clearInterval(pendingTickRef.current);
+      pendingTickRef.current = null;
+    }
+    pendingActionRef.current = null;
+    setPendingUndo(null);
+  }, []);
+
+  // Cleanup on unmount — ensures the timer never fires action.onPress() after the row is gone.
+  useEffect(() => clearPending, [clearPending]);
+
+  const handleUndo = useCallback(() => {
+    clearPending();
+    heightProgress.value = withTiming(1, { duration: 200 });
+  }, [clearPending, heightProgress]);
+
   const wrapPress = useCallback(
     (action: Action): Action => ({
       ...action,
       onPress: async () => {
-        try {
-          await action.onPress();
-        } finally {
-          if (closeOnAction) close();
+        if (behavior === 'direct') {
+          // Existing behavior: await the action, close on success OR finally.
+          try {
+            await action.onPress();
+          } finally {
+            if (closeOnAction) close();
+          }
+          return;
+        }
+
+        if (behavior === 'optimistic') {
+          // Collapse immediately; restore on failure.
+          close();
+          heightProgress.value = withTiming(0, { duration: 250 });
+          try {
+            await action.onPress();
+            // Success: stay collapsed. Parent removes data; component will unmount.
+          } catch (e) {
+            // Failure: restore the row.
+            heightProgress.value = withTiming(1, { duration: 200 });
+            throw e;
+          }
+          return;
+        }
+
+        if (behavior === 'undoable') {
+          close();
+          heightProgress.value = withTiming(0, { duration: 250 });
+          pendingActionRef.current = action;
+          const initialSeconds = Math.ceil(undoWindowMs / 1000);
+          setPendingUndo({ action, secondsLeft: initialSeconds });
+
+          // Tick the countdown shown in the toast.
+          pendingTickRef.current = setInterval(() => {
+            setPendingUndo((prev) => prev && { ...prev, secondsLeft: prev.secondsLeft - 1 });
+          }, 1000);
+
+          pendingTimerRef.current = setTimeout(async () => {
+            // Clear tick before firing to avoid -0 state.
+            if (pendingTickRef.current) {
+              clearInterval(pendingTickRef.current);
+              pendingTickRef.current = null;
+            }
+            const pending = pendingActionRef.current;
+            if (pending) {
+              try {
+                await pending.onPress();
+              } catch {
+                // Failure after timeout: restore the row.
+                heightProgress.value = withTiming(1, { duration: 200 });
+              }
+            }
+            clearPending();
+          }, undoWindowMs);
+          return;
         }
       },
     }),
-    [closeOnAction, close],
+    [behavior, closeOnAction, close, heightProgress, undoWindowMs, clearPending],
   );
 
   return (
-    <View style={styles.container}>
+    <Animated.View style={[styles.container, collapseAnimatedStyle]}>
       {/* Right physical zone: revealed by swiping LEFT (negative translateX). In RTL this shows leftActions. */}
       {negativeSwipeActions.length > 0 && (
         <View style={styles.rightZone} onLayout={onRightLayout}>
@@ -152,7 +243,12 @@ export function SwipeToDelete(props: SwipeToDeleteProps) {
           {children}
         </Animated.View>
       </GestureDetector>
-    </View>
+      {pendingUndo &&
+        (renderUndoToast
+          ? renderUndoToast({ onUndo: handleUndo, secondsLeft: pendingUndo.secondsLeft, label: pendingUndo.action.label })
+          : <UndoToast onUndo={handleUndo} secondsLeft={pendingUndo.secondsLeft} label={pendingUndo.action.label} />)
+      }
+    </Animated.View>
   );
 }
 
