@@ -6,7 +6,7 @@ let resolving: Promise<void> | null = null;
 async function resolve(): Promise<void> {
   // Try expo-haptics first.
   try {
-    const expo = await import('expo-haptics');
+    const expo = await import('expo-haptics' as string);
     cached = () => (expo as { impactAsync: (s: unknown) => unknown; ImpactFeedbackStyle: { Light: unknown } }).impactAsync(
       (expo as { ImpactFeedbackStyle: { Light: unknown } }).ImpactFeedbackStyle.Light,
     );
@@ -16,7 +16,7 @@ async function resolve(): Promise<void> {
   }
   // Fall back to react-native-haptic-feedback.
   try {
-    const mod = await import('react-native-haptic-feedback');
+    const mod = await import('react-native-haptic-feedback' as string);
     const rnhf = (mod as { default: { trigger: (s: string, o: unknown) => void } }).default;
     cached = () => rnhf.trigger('impactLight', { enableVibrateFallback: false, ignoreAndroidSystemSettings: false });
     return;
