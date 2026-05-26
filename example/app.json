@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "gesture-recipes example",
+    "slug": "gesture-recipes-example",
+    "sdkVersion": "52.0.0",
+    "platforms": ["ios", "android"],
+    "version": "0.0.0",
+    "orientation": "portrait",
+    "ios": { "supportsTablet": true },
+    "android": { "package": "com.gesturerecipes.example" }
+  }
+}
