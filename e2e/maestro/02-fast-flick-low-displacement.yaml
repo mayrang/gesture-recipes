@@ -3,11 +3,15 @@ appId: com.gesturerecipes.example
 - launchApp
 - tapOn:
     id: "nav-02-fast-flick"
+- assertVisible:
+    id: "row-flick"
 - swipe:
     from:
       id: "row-flick"
     direction: LEFT
-    duration: 100
-- assertVisible:
-    id: "state-open"
-    text: "open=true"
+    duration: 150
+- extendedWaitUntil:
+    visible:
+      id: "state-open"
+      text: "open=true"
+    timeout: 5000

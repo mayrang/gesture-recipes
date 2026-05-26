@@ -3,10 +3,14 @@ appId: com.gesturerecipes.example
 - launchApp
 - tapOn:
     id: "nav-03-font-scale"
+- assertVisible:
+    id: "row-fontscale"
 - swipe:
     from:
       id: "row-fontscale"
     direction: LEFT
-    duration: 300
-- assertVisible: "Archive"
+    duration: 500
+- extendedWaitUntil:
+    visible: "Archive"
+    timeout: 5000
 - assertVisible: "Delete"

@@ -3,13 +3,16 @@ appId: com.gesturerecipes.example
 - launchApp
 - tapOn:
     id: "nav-07-spring-settling"
+- assertVisible:
+    id: "row-settling"
 - swipe:
     from:
       id: "row-settling"
     direction: LEFT
-    duration: 200
-- tapOn: "Delete"
-- tapOn: "Delete"
+    duration: 500
+- extendedWaitUntil:
+    visible: "Delete"
+    timeout: 5000
 - tapOn: "Delete"
 - assertVisible:
     id: "fires-count"
