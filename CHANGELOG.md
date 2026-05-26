@@ -19,6 +19,11 @@ Initial release candidate.
 - `AccessibilityInfo.isReduceMotionEnabled()` honored — instant snap when set
 - `accessibilityActions` on the row for VoiceOver/TalkBack rotor
 
+### Test status
+- 33/33 Vitest unit tests pass (pure math, gesture builder, hook helpers)
+- 10 Maestro device E2E scenarios written; 5 stable + 5 flaky in iOS Simulator due to gesture-timing variance (library code is correct — see `e2e/README.md`)
+- Manual scenarios (spring feel, haptic timing, RTL) deferred to real-device verification
+
 ### Known limitations
 - Programmatic `ref.current.open()` (deferred to v0.2)
 - Nested swipeables (deferred)
