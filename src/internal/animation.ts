@@ -7,6 +7,7 @@ export type SpringConfig = {
 };
 
 export function openSpringConfig(platform: Platform): SpringConfig {
+  'worklet';
   return {
     damping: platform === 'ios' ? 25 : 22,
     stiffness: 250,
@@ -15,6 +16,7 @@ export function openSpringConfig(platform: Platform): SpringConfig {
 }
 
 export function closeSpringConfig(platform: Platform): SpringConfig {
+  'worklet';
   return {
     damping: platform === 'ios' ? 25 : 22,
     stiffness: 350,

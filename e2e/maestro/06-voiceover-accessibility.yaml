@@ -1,10 +1,14 @@
 appId: com.gesturerecipes.example
 ---
-# Maestro can't toggle VoiceOver, so we assert via the accessibility tree directly.
+# Full VoiceOver/TalkBack verification is a manual scenario (see e2e/manual/).
+# This YAML verifies the action labels render with visible text after swipe — a partial check.
 - launchApp
 - tapOn:
     id: "nav-06-voiceover"
-- assertVisible:
-    accessibilityText: "Archive"
-- assertVisible:
-    accessibilityText: "Delete"
+- swipe:
+    from:
+      id: "row-voiceover"
+    direction: LEFT
+    duration: 300
+- assertVisible: "Archive"
+- assertVisible: "Delete"

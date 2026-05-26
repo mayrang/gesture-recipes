@@ -1,5 +1,6 @@
 /** Rubber-band diminishing return for drag past the action zone. */
 export function rubberBand(extra: number): number {
+  'worklet';
   if (extra <= 0) return 0;
   return extra * (1 - 1 / (1 + extra / 50));
 }
@@ -9,6 +10,7 @@ export function rubberBand(extra: number): number {
  * Sign is preserved: negative input → negative output.
  */
 export function clampToActionZone(translation: number, actionZoneWidth: number): number {
+  'worklet';
   if (actionZoneWidth <= 0) return 0;
   const absT = Math.abs(translation);
   if (absT <= actionZoneWidth) return translation;
@@ -19,6 +21,7 @@ export function clampToActionZone(translation: number, actionZoneWidth: number):
 
 /** Position at which release should auto-open. */
 export function thresholdPosition(actionZoneWidth: number, threshold: number): number {
+  'worklet';
   return actionZoneWidth * threshold;
 }
 
@@ -36,10 +39,10 @@ export type ShouldOpenInput = {
  * (b) velocity above the velocity threshold in the swipe direction.
  */
 export function shouldOpen(i: ShouldOpenInput): boolean {
+  'worklet';
   const absT = Math.abs(i.translation);
   const thresholdPx = thresholdPosition(i.actionZoneWidth, i.threshold);
   if (absT >= thresholdPx) return true;
-  // Velocity must be in the same direction as the translation to count as "continuing".
   if (Math.sign(i.velocity) === Math.sign(i.translation) && Math.abs(i.velocity) > i.velocityThreshold) {
     return true;
   }

@@ -22,6 +22,7 @@ type ComputeArgs = { raw: number; rightActionWidth: number; leftActionWidth: num
 
 /** Pure helper: clamp `raw` to whichever side has actions, rubber-banding beyond. */
 export function computeNextTranslation({ raw, rightActionWidth, leftActionWidth }: ComputeArgs): number {
+  'worklet';
   if (raw < 0) {
     if (rightActionWidth <= 0) return 0;
     return clampToActionZone(raw, rightActionWidth);
@@ -84,7 +85,6 @@ export function useSwipeToDelete(opts: UseSwipeToDeleteOptions = {}) {
   }, []);
   useEffect(() => clearAutoClose, [clearAutoClose]);
 
-  // closeRef breaks the circular dep between fireOpenChange → close → fireOpenChange.
   const closeRef = useRef<() => void>(() => {});
 
   const fireOpenChange = useCallback((open: boolean) => {
@@ -113,7 +113,7 @@ export function useSwipeToDelete(opts: UseSwipeToDeleteOptions = {}) {
     onUpdate: (e) => {
       'worklet';
       const raw = startX.value + e.translationX;
-      const next = clampHelperWorklet(raw, rightActionWidth, leftActionWidth);
+      const next = computeNextTranslation({ raw, rightActionWidth, leftActionWidth });
       translateX.value = next;
       const absT = Math.abs(next);
       const side = next < 0 ? rightActionWidth : leftActionWidth;
@@ -171,7 +171,6 @@ export function useSwipeToDelete(opts: UseSwipeToDeleteOptions = {}) {
     fireOpenChange(false);
   }, [translateX, platform, fireOpenChange, reduceMotion]);
 
-  // Keep closeRef up to date so the autoClose timer can call the latest close.
   useEffect(() => { closeRef.current = close; }, [close]);
 
   return {
@@ -181,27 +180,4 @@ export function useSwipeToDelete(opts: UseSwipeToDeleteOptions = {}) {
     isOpen: () => translateX.value !== 0,
     close,
   };
-}
-
-/** Worklet-safe duplicate of computeNextTranslation. Reanimated worklets can't call non-worklet functions. */
-function clampHelperWorklet(raw: number, rightActionWidth: number, leftActionWidth: number): number {
-  'worklet';
-  if (raw < 0) {
-    if (rightActionWidth <= 0) return 0;
-    return clampWorklet(raw, rightActionWidth);
-  }
-  if (raw > 0) {
-    if (leftActionWidth <= 0) return 0;
-    return clampWorklet(raw, leftActionWidth);
-  }
-  return 0;
-}
-
-function clampWorklet(translation: number, actionZoneWidth: number): number {
-  'worklet';
-  const absT = Math.abs(translation);
-  if (absT <= actionZoneWidth) return translation;
-  const extra = absT - actionZoneWidth;
-  const banded = actionZoneWidth + (extra * (1 - 1 / (1 + extra / 50)));
-  return Math.sign(translation) * banded;
 }
