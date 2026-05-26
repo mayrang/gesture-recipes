@@ -33,7 +33,16 @@ vi.mock('react-native-reanimated', () => {
     withSpring,
     withTiming,
     runOnJS,
-    interpolate: (x: number, _i: number[], o: number[]) => o[0],
+    interpolate: (x: number, input: number[], output: number[]) => {
+      if (x <= input[0]) return output[0];
+      if (x >= input[input.length - 1]) return output[output.length - 1];
+      let i = 0;
+      for (let k = 1; k < input.length; k++) {
+        if (x <= input[k]) { i = k - 1; break; }
+      }
+      const t = (x - input[i]) / (input[i + 1] - input[i]);
+      return output[i] + t * (output[i + 1] - output[i]);
+    },
     Extrapolation: { CLAMP: 'clamp' },
   };
 });
