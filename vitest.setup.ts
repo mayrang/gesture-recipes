@@ -44,6 +44,7 @@ vi.mock('react-native-reanimated', () => {
       return output[i] + t * (output[i + 1] - output[i]);
     },
     Extrapolation: { CLAMP: 'clamp' },
+    useDerivedValue: (worklet: () => unknown) => ({ value: worklet() }),
   };
 });
 
