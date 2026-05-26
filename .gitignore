@@ -4,8 +4,8 @@ dist/
 .DS_Store
 coverage/
 example/node_modules/
-example/ios/Pods/
-example/android/build/
-example/android/.gradle/
-example/android/app/build/
+example/.expo/
+example/ios/
+example/android/
+example/web-build/
 .maestro/

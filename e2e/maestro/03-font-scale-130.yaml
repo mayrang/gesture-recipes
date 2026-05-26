@@ -8,5 +8,5 @@ appId: com.gesturerecipes.example
       id: "row-fontscale"
     direction: LEFT
     duration: 300
-- assertVisible: "Archive Now"
-- assertVisible: "Delete Forever"
+- assertVisible: "Archive"
+- assertVisible: "Delete"

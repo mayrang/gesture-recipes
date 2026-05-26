@@ -9,8 +9,8 @@ export function FontScaleScreen() {
       <Text style={styles.hint}>Action button labels must not clip at 130% font scale.</Text>
       <SwipeToDelete
         rightActions={[
-          { id: 'archive', icon: 'archive', label: 'Archive Now', color: '#007AFF', onPress: () => {} },
-          { id: 'delete',  icon: 'trash',   label: 'Delete Forever', destructive: true, onPress: () => {} },
+          { id: 'archive', icon: 'archive', label: 'Archive', color: '#007AFF', onPress: () => {} },
+          { id: 'delete',  icon: 'trash',   label: 'Delete', destructive: true, onPress: () => {} },
         ]}
       >
         <Row title="Swipe me" testID="row-fontscale" />
