@@ -1,0 +1,14 @@
+appId: com.gesturerecipes.example
+---
+- launchApp
+- tapOn:
+    id: "nav-08-unmount"
+- swipe:
+    from:
+      id: "row-unmount"
+    direction: LEFT
+    duration: 400
+- tapOn:
+    id: "unmount-toggle"
+- assertNotVisible:
+    id: "row-unmount"

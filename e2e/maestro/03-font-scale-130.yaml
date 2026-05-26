@@ -1,0 +1,12 @@
+appId: com.gesturerecipes.example
+---
+- launchApp
+- tapOn:
+    id: "nav-03-font-scale"
+- swipe:
+    from:
+      id: "row-fontscale"
+    direction: LEFT
+    duration: 300
+- assertVisible: "Archive Now"
+- assertVisible: "Delete Forever"

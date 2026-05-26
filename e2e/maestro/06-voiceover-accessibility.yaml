@@ -1,0 +1,10 @@
+appId: com.gesturerecipes.example
+---
+# Maestro can't toggle VoiceOver, so we assert via the accessibility tree directly.
+- launchApp
+- tapOn:
+    id: "nav-06-voiceover"
+- assertVisible:
+    accessibilityText: "Archive"
+- assertVisible:
+    accessibilityText: "Delete"

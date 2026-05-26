@@ -1,0 +1,16 @@
+appId: com.gesturerecipes.example
+---
+- launchApp
+- tapOn:
+    id: "nav-07-spring-settling"
+- swipe:
+    from:
+      id: "row-settling"
+    direction: LEFT
+    duration: 200
+- tapOn: "Delete"
+- tapOn: "Delete"
+- tapOn: "Delete"
+- assertVisible:
+    id: "fires-count"
+    text: "fires=1"

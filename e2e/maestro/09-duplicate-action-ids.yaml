@@ -1,0 +1,12 @@
+appId: com.gesturerecipes.example
+---
+- launchApp
+- tapOn:
+    id: "nav-09-duplicate-id"
+- swipe:
+    from:
+      id: "row-duplicate"
+    direction: LEFT
+    duration: 300
+- assertVisible: "Delete"
+- assertVisible: "Delete2"
