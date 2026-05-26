@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { I18nManager, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useDerivedValue } from 'react-native-reanimated';
 import { ActionButton } from './ActionButton';
@@ -33,8 +33,14 @@ export function SwipeToDelete(props: SwipeToDeleteProps) {
   validateActionIds(rightActions, 'rightActions');
   validateActionIds(leftActions, 'leftActions');
 
-  const [rightMeasured, setRightMeasured] = useState(rightActions.length * PER_ACTION_WIDTH);
-  const [leftMeasured, setLeftMeasured] = useState(leftActions.length * PER_ACTION_WIDTH);
+  const isRTL = I18nManager.isRTL;
+  // In RTL, "rightActions" are semantically trailing — they should be revealed by swiping RIGHT
+  // (toward the physical leading edge). We map to physical zones here so the hook stays locale-agnostic.
+  const negativeSwipeActions = isRTL ? leftActions : rightActions;  // revealed by swiping LEFT (negative translateX)
+  const positiveSwipeActions = isRTL ? rightActions : leftActions;  // revealed by swiping RIGHT (positive translateX)
+
+  const [rightMeasured, setRightMeasured] = useState(negativeSwipeActions.length * PER_ACTION_WIDTH);
+  const [leftMeasured, setLeftMeasured] = useState(positiveSwipeActions.length * PER_ACTION_WIDTH);
 
   const onRightLayout = useCallback((e: LayoutChangeEvent) => {
     setRightMeasured(e.nativeEvent.layout.width);
@@ -100,10 +106,10 @@ export function SwipeToDelete(props: SwipeToDeleteProps) {
 
   return (
     <View style={styles.container}>
-      {/* Right actions live on the right edge, revealed by swiping LEFT. */}
-      {rightActions.length > 0 && (
+      {/* Right physical zone: revealed by swiping LEFT (negative translateX). In RTL this shows leftActions. */}
+      {negativeSwipeActions.length > 0 && (
         <View style={styles.rightZone} onLayout={onRightLayout}>
-          {rightActions.map((a) => (
+          {negativeSwipeActions.map((a) => (
             <ActionButton
               key={a.id}
               action={wrapPress(a)}
@@ -114,9 +120,10 @@ export function SwipeToDelete(props: SwipeToDeleteProps) {
           ))}
         </View>
       )}
-      {leftActions.length > 0 && (
+      {/* Left physical zone: revealed by swiping RIGHT (positive translateX). In RTL this shows rightActions. */}
+      {positiveSwipeActions.length > 0 && (
         <View style={styles.leftZone} onLayout={onLeftLayout}>
-          {leftActions.map((a) => (
+          {positiveSwipeActions.map((a) => (
             <ActionButton
               key={a.id}
               action={wrapPress(a)}

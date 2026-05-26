@@ -1,8 +1,15 @@
-# Skipped in v0.1.0. RTL semantics deferred to v0.2.
-# See README.md → "Known limitations".
 appId: com.gesturerecipes.example
 ---
 - launchApp
 - tapOn:
     id: "nav-04-rtl"
-- assertVisible: "Toggle RTL"
+- tapOn:
+    id: "rtl-toggle"
+# After tapping toggle, app needs to relaunch for RTL to take effect.
+# In simulator: app auto-relaunches on forceRTL change. Verify by swiping the row in the new direction.
+- swipe:
+    from:
+      id: "row-rtl"
+    direction: RIGHT
+    duration: 300
+- assertVisible: "Delete"

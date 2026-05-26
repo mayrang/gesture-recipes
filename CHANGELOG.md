@@ -8,10 +8,9 @@ Initial release candidate.
 - `useSwipeToDelete` hook escape hatch
 - `<SwipeProvider>` for one-row-open + close-on-scroll coordination
 - Animation polish: platform-calibrated springs, rubber-band overscroll, threshold haptics
-- 5 of the 6 catalogued AI-failure modes addressed; RTL deferred to v0.2
+- 6 catalogued AI-failure modes addressed
 
 ### Known limitations
-- RTL locales (deferred to v0.2)
 - Programmatic `ref.current.open()` (deferred to v0.2)
 - Nested swipeables (deferred)
 - Web (no plans)
