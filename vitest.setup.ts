@@ -16,7 +16,11 @@ vi.mock('react-native', () => ({
   View: 'View',
   Text: 'Text',
   Pressable: 'Pressable',
-  AccessibilityInfo: { isScreenReaderEnabled: vi.fn().mockResolvedValue(false) },
+  AccessibilityInfo: {
+    isReduceMotionEnabled: vi.fn().mockResolvedValue(false),
+    isScreenReaderEnabled: vi.fn().mockResolvedValue(false),
+    addEventListener: vi.fn(() => ({ remove: vi.fn() })),
+  },
 }));
 
 // react-native-reanimated — barely-functional shim

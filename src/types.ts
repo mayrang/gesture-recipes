@@ -39,6 +39,8 @@ export type SwipeToDeleteProps = {
   appearance?: 'default' | 'minimal';
   /** Fired when fully open or fully closed (transient states omitted). */
   onOpenChange?: (open: boolean) => void;
+  /** When > 0, opened row auto-closes after this many ms of inactivity. Default 0 (off). */
+  autoCloseMs?: number;
 };
 
 export type UseSwipeToDeleteOptions = {
@@ -50,6 +52,7 @@ export type UseSwipeToDeleteOptions = {
   haptics?: boolean;
   onTrigger?: (side: 'left' | 'right') => void;
   onOpenChange?: (open: boolean) => void;
+  autoCloseMs?: number;
 };
 
 export type SwipeProviderContextValue = {

@@ -6,6 +6,13 @@ const SwipeContext = createContext<SwipeProviderContextValue | null>(null);
 type Props = { children: React.ReactNode };
 
 /**
+ * Performance note: this Provider holds open-row close callbacks in a `useRef(new Set)`,
+ * not React state. Adding/removing entries from the set does not trigger re-renders.
+ * The context `value` object is memoized so consumers (rows) don't re-render when
+ * other rows open/close. For a virtualized list of 1000+ rows this is critical.
+ */
+
+/**
  * Coordinates open-row behavior across a list:
  *  - Only one row open at a time (opening one row closes others).
  *  - On the parent list's onScrollBeginDrag, all open rows close.

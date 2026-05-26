@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { Platform } from 'react-native';
+import { AccessibilityInfo, Platform } from 'react-native';
 import {
   type SharedValue,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
+  withTiming,
   runOnJS,
 } from 'react-native-reanimated';
 import {
@@ -45,6 +46,7 @@ export function useSwipeToDelete(opts: UseSwipeToDeleteOptions = {}) {
     haptics = true,
     onTrigger,
     onOpenChange,
+    autoCloseMs = 0,
   } = opts;
 
   const platform = Platform.OS === 'android' ? 'android' : 'ios';
@@ -54,16 +56,49 @@ export function useSwipeToDelete(opts: UseSwipeToDeleteOptions = {}) {
   const startX = useSharedValue(0);
   const hapticCrossed = useSharedValue(false);
   const mountedRef = useRef(true);
+  const reduceMotion = useSharedValue(false);
 
   useEffect(() => () => { mountedRef.current = false; }, []);
+
+  useEffect(() => {
+    let mounted = true;
+    AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
+      if (mounted) reduceMotion.value = enabled;
+    });
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', (enabled) => {
+      reduceMotion.value = enabled;
+    });
+    return () => { mounted = false; sub.remove(); };
+  }, [reduceMotion]);
 
   const fireHaptic = useCallback(() => {
     if (haptics && mountedRef.current) triggerThresholdHaptic();
   }, [haptics]);
 
+  const autoCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clearAutoClose = useCallback(() => {
+    if (autoCloseTimer.current) {
+      clearTimeout(autoCloseTimer.current);
+      autoCloseTimer.current = null;
+    }
+  }, []);
+  useEffect(() => clearAutoClose, [clearAutoClose]);
+
+  // closeRef breaks the circular dep between fireOpenChange → close → fireOpenChange.
+  const closeRef = useRef<() => void>(() => {});
+
   const fireOpenChange = useCallback((open: boolean) => {
-    if (mountedRef.current) onOpenChange?.(open);
-  }, [onOpenChange]);
+    if (!mountedRef.current) return;
+    if (open && autoCloseMs > 0) {
+      clearAutoClose();
+      autoCloseTimer.current = setTimeout(() => {
+        if (mountedRef.current) closeRef.current();
+      }, autoCloseMs);
+    } else {
+      clearAutoClose();
+    }
+    onOpenChange?.(open);
+  }, [autoCloseMs, clearAutoClose, onOpenChange]);
 
   const fireTrigger = useCallback((side: 'left' | 'right') => {
     if (mountedRef.current) onTrigger?.(side);
@@ -105,11 +140,19 @@ export function useSwipeToDelete(opts: UseSwipeToDeleteOptions = {}) {
       });
       if (open) {
         const target = t < 0 ? -side : side;
-        translateX.value = withSpring(target, openSpringConfig(platform));
+        if (reduceMotion.value) {
+          translateX.value = withTiming(target, { duration: 0 });
+        } else {
+          translateX.value = withSpring(target, openSpringConfig(platform));
+        }
         runOnJS(fireOpenChange)(true);
         runOnJS(fireTrigger)(t < 0 ? 'right' : 'left');
       } else {
-        translateX.value = withSpring(0, closeSpringConfig(platform));
+        if (reduceMotion.value) {
+          translateX.value = withTiming(0, { duration: 0 });
+        } else {
+          translateX.value = withSpring(0, closeSpringConfig(platform));
+        }
         runOnJS(fireOpenChange)(false);
       }
     },
@@ -120,9 +163,16 @@ export function useSwipeToDelete(opts: UseSwipeToDeleteOptions = {}) {
   }));
 
   const close = useCallback(() => {
-    translateX.value = withSpring(0, closeSpringConfig(platform));
+    if (reduceMotion.value) {
+      translateX.value = withTiming(0, { duration: 0 });
+    } else {
+      translateX.value = withSpring(0, closeSpringConfig(platform));
+    }
     fireOpenChange(false);
-  }, [translateX, platform, fireOpenChange]);
+  }, [translateX, platform, fireOpenChange, reduceMotion]);
+
+  // Keep closeRef up to date so the autoClose timer can call the latest close.
+  useEffect(() => { closeRef.current = close; }, [close]);
 
   return {
     gestureHandler,

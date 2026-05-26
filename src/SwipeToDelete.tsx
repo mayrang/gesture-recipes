@@ -22,6 +22,7 @@ export function SwipeToDelete(props: SwipeToDeleteProps) {
     closeOnAction = true,
     appearance = 'default',
     onOpenChange,
+    autoCloseMs,
   } = props;
 
   const rightActions: Action[] = useMemo(() => {
@@ -65,6 +66,7 @@ export function SwipeToDelete(props: SwipeToDeleteProps) {
     velocityThreshold,
     haptics,
     onOpenChange: handleOpenChange,
+    autoCloseMs,
   });
 
   // Keep closeRef pointing at the latest close (it changes only when platform changes, but be safe).
@@ -135,7 +137,20 @@ export function SwipeToDelete(props: SwipeToDeleteProps) {
         </View>
       )}
       <GestureDetector gesture={gestureHandler}>
-        <Animated.View style={[styles.row, animatedStyle]}>{children}</Animated.View>
+        <Animated.View
+          style={[styles.row, animatedStyle]}
+          accessibilityActions={[
+            ...rightActions.map((a) => ({ name: a.id, label: a.label ?? a.id })),
+            ...leftActions.map((a) => ({ name: a.id, label: a.label ?? a.id })),
+          ]}
+          onAccessibilityAction={(e) => {
+            const allActions = [...rightActions, ...leftActions];
+            const action = allActions.find((a) => a.id === e.nativeEvent.actionName);
+            action?.onPress();
+          }}
+        >
+          {children}
+        </Animated.View>
       </GestureDetector>
     </View>
   );
