@@ -1,22 +1,23 @@
 type HapticFn = () => void;
 
 let cached: HapticFn | null = null;
+let resolving: Promise<void> | null = null;
 
-// Top-level await: module is not "resolved" until this completes.
-// This ensures `cached` is set before any consumer calls triggerThresholdHaptic.
-await (async () => {
-  // Try expo-haptics first (newer codebases).
+async function resolve(): Promise<void> {
+  // Try expo-haptics first.
   try {
     const expo = await import('expo-haptics');
-    cached = () => (expo as any).impactAsync((expo as any).ImpactFeedbackStyle.Light);
+    cached = () => (expo as { impactAsync: (s: unknown) => unknown; ImpactFeedbackStyle: { Light: unknown } }).impactAsync(
+      (expo as { ImpactFeedbackStyle: { Light: unknown } }).ImpactFeedbackStyle.Light,
+    );
     return;
   } catch {
     // not installed
   }
-  // Fall back to react-native-haptic-feedback (older codebases).
+  // Fall back to react-native-haptic-feedback.
   try {
     const mod = await import('react-native-haptic-feedback');
-    const rnhf = (mod as any).default;
+    const rnhf = (mod as { default: { trigger: (s: string, o: unknown) => void } }).default;
     cached = () => rnhf.trigger('impactLight', { enableVibrateFallback: false, ignoreAndroidSystemSettings: false });
     return;
   } catch {
@@ -24,13 +25,28 @@ await (async () => {
   }
   // Neither available — silent no-op.
   cached = () => {};
-})();
-
-export function triggerThresholdHaptic(): void {
-  (cached ?? (() => {}))();
 }
 
-/** Test-only: clear the cached resolution between test cases. */
+/**
+ * Fire a light impact when the swipe crosses the threshold.
+ *
+ * The first call may be a silent no-op while the optional haptic library
+ * loads. Subsequent calls fire normally. For a 60-fps gesture, the load
+ * completes well before the second threshold cross, so a single missed
+ * haptic at app start is acceptable.
+ */
+export function triggerThresholdHaptic(): void {
+  if (cached) {
+    cached();
+    return;
+  }
+  if (!resolving) {
+    resolving = resolve();
+  }
+}
+
+/** Test-only: clear resolution state between tests. */
 export function _resetForTests(): void {
   cached = null;
+  resolving = null;
 }

@@ -8,9 +8,20 @@ describe('triggerThresholdHaptic', () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
+  /**
+   * Lazy resolution: first call primes the cache, then we tick the event loop
+   * and call again. The second call uses the cached fn.
+   */
+  async function primeAndFire(fire: () => void): Promise<void> {
+    fire();                       // first call: kicks off async resolve
+    await new Promise((r) => setTimeout(r, 10));  // let the dynamic import settle
+    fire();                       // second call: uses cached fn
+  }
+
   it('no-ops when neither haptic lib is installed', async () => {
     const { triggerThresholdHaptic } = await import('../haptics');
-    // No mocks for optional deps → resolveHaptic returns no-op.
+    await primeAndFire(triggerThresholdHaptic);
+    // No throw, nothing to assert beyond "did not throw".
     expect(() => triggerThresholdHaptic()).not.toThrow();
   });
 
@@ -21,7 +32,7 @@ describe('triggerThresholdHaptic', () => {
       ImpactFeedbackStyle: { Light: 'light' },
     }));
     const { triggerThresholdHaptic } = await import('../haptics');
-    triggerThresholdHaptic();
+    await primeAndFire(triggerThresholdHaptic);
     expect(impactAsync).toHaveBeenCalledWith('light');
   });
 
@@ -29,7 +40,7 @@ describe('triggerThresholdHaptic', () => {
     const trigger = vi.fn();
     vi.doMock('react-native-haptic-feedback', () => ({ default: { trigger } }));
     const { triggerThresholdHaptic } = await import('../haptics');
-    triggerThresholdHaptic();
+    await primeAndFire(triggerThresholdHaptic);
     expect(trigger).toHaveBeenCalledWith('impactLight', expect.any(Object));
   });
 });
