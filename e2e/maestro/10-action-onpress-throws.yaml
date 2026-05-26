@@ -1,0 +1,14 @@
+appId: com.gesturerecipes.example
+---
+- launchApp
+- tapOn:
+    id: "nav-10-onpress-throws"
+- swipe:
+    from:
+      id: "row-throws"
+    direction: LEFT
+    duration: 300
+- tapOn: "Boom"
+- assertVisible:
+    id: "state-closed"
+    text: "closed=true"

@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "gesture-recipes example",
+    "slug": "gesture-recipes-example",
+    "sdkVersion": "52.0.0",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "version": "0.0.0",
+    "orientation": "portrait",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.gesturerecipes.example",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.gesturerecipes.example"
+    },
+    "plugins": [
+      "expo-asset"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "e111b09e-3d4a-41f9-9cf8-e7f81e5a150d"
+      }
+    },
+    "owner": "mayrang"
+  }
+}

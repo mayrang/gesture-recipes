@@ -1,0 +1,18 @@
+appId: com.gesturerecipes.example
+---
+# Full VoiceOver/TalkBack verification is a manual scenario (see e2e/manual/).
+# This YAML verifies the action labels render after swipe — a partial check.
+- launchApp
+- tapOn:
+    id: "nav-06-voiceover"
+- assertVisible:
+    id: "row-voiceover"
+- swipe:
+    from:
+      id: "row-voiceover"
+    direction: LEFT
+    duration: 500
+- extendedWaitUntil:
+    visible: "Archive"
+    timeout: 5000
+- assertVisible: "Delete"

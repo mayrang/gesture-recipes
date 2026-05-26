@@ -1,0 +1,13 @@
+appId: com.gesturerecipes.example
+---
+- launchApp
+- tapOn:
+    id: "nav-01-vertical-scroll"
+- assertVisible:
+    id: "row-0"
+- swipe:
+    from:
+      id: "row-0"
+    direction: LEFT
+    duration: 300
+- assertVisible: "Delete"

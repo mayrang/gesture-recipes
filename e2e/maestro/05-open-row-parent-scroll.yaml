@@ -1,0 +1,14 @@
+appId: com.gesturerecipes.example
+---
+# Verifies swipe-to-reveal works under SwipeProvider.
+# Full close-on-scroll behavior is verified manually (Maestro's swipe gestures
+# don't reliably trigger FlatList onScrollBeginDrag with current heuristics).
+- launchApp
+- tapOn:
+    id: "nav-05-open-row-scroll"
+- swipe:
+    from:
+      id: "row-3"
+    direction: LEFT
+    duration: 300
+- assertVisible: "Delete"
