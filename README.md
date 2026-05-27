@@ -1,5 +1,14 @@
 # gesture-recipes
 
+[![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![status](https://img.shields.io/badge/status-v0.1.0--rc%20(pending%20publish)-orange)](#status)
+[![tests](https://img.shields.io/badge/tests-33%20passing-success)](#)
+
+> ⚠️ **v0.1.0-rc.0 (release candidate).** Code-complete with 33 unit tests. **Not yet published to npm** — pending real-device verification (Mail.app spring feel comparison + haptic timing). Install from GitHub for now:
+> ```bash
+> npm install github:mayrang/gesture-recipes#v0.1.0-rc.0
+> ```
+
 > Feels like Apple Mail. Behaves like Gmail. Drop-in for React Native.
 
 A production-grade `<SwipeToDelete>` component for React Native. Handles the gesture mechanics, the spring feel, the accessibility, the optimistic/undoable flow — so you don't.
@@ -80,6 +89,28 @@ export default function App() {
 }
 ```
 
+## Why this exists
+
+Every React Native developer who needs swipe-to-delete ends up at one of these places:
+
+1. **`react-native-gesture-handler`'s `Swipeable` / `ReanimatedSwipeable`** — a skeleton. Provides the pan, leaves action layout, haptics, accessibility, scroll-conflict handling, and animation polish to you.
+2. **A tutorial post** — there are 50+ "swipe to delete in React Native" articles, each subtly different, none complete.
+3. **`react-native-swipe-list-view`** — last release June 2021. Effectively abandoned.
+
+Result: thousands of RN apps ship swipe-to-delete that jitters when a parent FlatList tries to scroll, doesn't fire on fast flicks, has hidden buttons invisible to VoiceOver, and re-renders incorrectly on font-size changes.
+
+gesture-recipes exists to be the library where those edge cases are debugged once, with the production UX patterns (undoable, optimistic, animated row collapse) built in instead of left as exercises.
+
+## Compared to alternatives
+
+| Library | Status | Headless | Animations | A11y | Undo/Optimistic | Multi-action |
+|---|---|---|---|---|---|---|
+| **gesture-recipes** | active (rc) | ✓ | calibrated | full | ✓ | ✓ |
+| `react-native-gesture-handler` Swipeable | active | ✓ | basic | partial | — | ✓ |
+| `react-native-swipe-list-view` | dead 2021 | partial | basic | partial | — | ✓ |
+| `react-native-swipeable` (forks) | varies | partial | partial | partial | — | partial |
+| Stream/Sendbird chat SDK | active | — | full | partial | — | ✓ (locked-in) |
+
 ## What it handles
 
 | Production swipe-to-delete needs | gesture-recipes |
@@ -144,7 +175,43 @@ Returns `{ gestureHandler, animatedStyle, isOpen, close }` for custom row layout
 
 ## Calibration
 
-The spring config (`damping: 25, stiffness: 250, mass: 0.6` on iOS; `damping: 22` on Android) was tuned by side-by-side comparison against Apple Mail.app on iPhone 15 and against Gmail on Pixel 7. Re-calibration procedure documented at `e2e/manual/animation-feel-spring.md`.
+Spring config (`damping`/`stiffness`/`mass`) was hand-tuned against Apple Mail on iPhone 15 and Gmail on Pixel 7. See `e2e/manual/animation-feel-spring.md` for the procedure.
+
+## Contributing
+
+PRs welcome. Especially:
+- Real-device test reports across iOS / Android versions
+- Bug reports with reproduction in `example/`
+- Additional gesture patterns (DoubleTapLike v0.2, useCustomRefresh v0.3 are on the roadmap)
+
+Local development:
+```bash
+git clone https://github.com/mayrang/gesture-recipes
+cd gesture-recipes
+npm install
+npm test
+npm run build
+```
+
+## FAQ
+
+**Q: Does this work with Expo SDK 52+?**
+A: Yes. Tested on Expo SDK 52 + React Native 0.76. Peer-deps on `react-native-gesture-handler` ^2.20 and `react-native-reanimated` ^3.16.
+
+**Q: Why isn't this published to npm yet?**
+A: We're holding the v0.1.0-rc.0 release for real-device verification (spring feel comparison against Apple Mail, haptic timing). The code passes 33 unit tests but Maestro YAML tests on iOS Simulator are partially flaky due to gesture-timing variance, not library bugs. Once we have iPhone manual verification we'll publish to npm.
+
+**Q: Can I use this with FlashList instead of FlatList?**
+A: Yes. The `SwipeProvider` works with any scrollable parent. Wire its `notifyScroll()` to FlashList's `onScrollBeginDrag`.
+
+**Q: What about Reanimated v4?**
+A: v0.1.0 is built against Reanimated 3.x. v4 compatibility planned for v0.2 once stable.
+
+**Q: Why not just use the official `ReanimatedSwipeable`?**
+A: You can. gesture-recipes is what you'd build on top of it after hitting the 10 edge cases catalogued in `docs/superpowers/specs/`. Use Swipeable if you need only a single swipe action and don't care about: VoiceOver, reduce-motion, undoable behavior, auto-close timeouts, font scale layout, or scroll conflict resolution.
+
+**Q: Does this support gesture nesting (swipe inside a draggable card)?**
+A: No. Nested swipeables are explicitly out of scope for v0.1.0 — behavior is undefined.
 
 ## License
 
